@@ -1,0 +1,734 @@
+Import { useState, useEffect } from "react";
+
+const hotels = [
+  {
+    id: 1,
+    name: "Aurum Grand",
+    location: "Paris, France",
+    rating: 4.9,
+    price: 420,
+    tag: "Most Loved",
+    description: "A palace of timeless elegance overlooking the Seine, with Michelin-starred dining and private butler service.",
+    rooms: ["Deluxe Room", "Junior Suite", "Presidential Suite"],
+    amenities: ["🛁 Spa", "🍷 Bar", "🏊 Pool", "🧖 Wellness"],
+    img: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600&q=80",
+  },
+  {
+    id: 2,
+    name: "Solaris Retreat",
+    location: "Santorini, Greece",
+    rating: 4.8,
+    price: 310,
+    tag: "Cliffside View",
+    description: "Infinity pools meet volcanic sunsets. This cave-carved sanctuary redefines coastal luxury.",
+    rooms: ["Cave Suite", "Ocean View Room", "Honeymoon Villa"],
+    amenities: ["🌊 Infinity Pool", "🍽️ Fine Dining", "🚤 Yacht", "🧘 Yoga"],
+    img: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&q=80",
+  },
+  {
+    id: 3,
+    name: "Obsidian Tokyo",
+    location: "Tokyo, Japan",
+    rating: 4.7,
+    price: 275,
+    tag: "Urban Icon",
+    description: "A vertical sanctuary of wabi-sabi design in the heart of Shinjuku. Minimalism perfected.",
+    rooms: ["Zen Room", "City View Suite", "Penthouse"],
+    amenities: ["♨️ Onsen", "🍱 Omakase", "🎌 Garden", "📚 Library"],
+    img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80",
+  },
+  {
+    id: 4,
+    name: "Veldt & Vine",
+    location: "Cape Town, South Africa",
+    rating: 4.6,
+    price: 195,
+    tag: "Wild Escape",
+    description: "Where the Winelands meet the Atlantic. Safari mornings, cellar evenings.",
+    rooms: ["Garden Room", "Vineyard Suite", "Mountain Lodge"],
+    amenities: ["🍇 Wine Cellar", "🦁 Safari", "🏊 Pool", "🧑‍🍳 Chef"],
+    img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80",
+  },
+];
+
+const massageServices = [
+  {
+    id: "swedish",
+    name: "Swedish Ritual",
+    duration: "60 min",
+    price: 95,
+    icon: "🌿",
+    description: "Long, gliding strokes to melt away tension and restore full-body circulation.",
+  },
+  {
+    id: "deep",
+    name: "Deep Tissue Release",
+    duration: "75 min",
+    price: 130,
+    icon: "💆",
+    description: "Firm targeted pressure on chronic muscle knots and deep-seated tension.",
+  },
+  {
+    id: "hotstone",
+    name: "Hot Stone Journey",
+    duration: "90 min",
+    price: 160,
+    icon: "🪨",
+    description: "Heated basalt stones glide across the body, unlocking deep warmth and calm.",
+  },
+  {
+    id: "aroma",
+    name: "Aromatherapy Escape",
+    duration: "60 min",
+    price: 110,
+    icon: "🌸",
+    description: "Curated essential oils blend with gentle strokes for a sensory journey.",
+  },
+  {
+    id: "couples",
+    name: "Couples Harmony",
+    duration: "90 min",
+    price: 220,
+    icon: "✨",
+    description: "Side-by-side relaxation for two, with champagne and rose petals included.",
+  },
+  {
+    id: "sports",
+    name: "Sports Recovery",
+    duration: "60 min",
+    price: 115,
+    icon: "⚡",
+    description: "Targeted muscle recovery combining compression and assisted stretching.",
+  },
+];
+
+const styles = `
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0908;
+    --bg2: #111010;
+    --card: #161412;
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --cream: #f0e8d8;
+    --muted: #5a5248;
+    --border: #2a2520;
+    --white: #ffffff;
+  }
+
+  body { background: var(--bg); color: var(--cream); font-family: 'Jost', sans-serif; min-height: 100vh; }
+
+  .app { min-height: 100vh; }
+
+  /* NAV */
+  .nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.4rem 3rem; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,9,8,0.92); backdrop-filter: blur(12px);
+  }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--gold); letter-spacing: 0.15em; font-weight: 300; }
+  .nav-logo span { color: var(--cream); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    position: relative; padding: 7rem 3rem 5rem;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 300; line-height: 1.05;
+    color: var(--cream); max-width: 700px;
+  }
+  .hero-title em { color: var(--gold); font-style: italic; }
+  .hero-sub { max-width: 450px; margin-top: 1.5rem; color: var(--muted); font-size: 0.9rem; font-weight: 300; line-height: 1.8; letter-spacing: 0.02em; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; flex-wrap: wrap; gap: 0;
+    margin: 2.5rem 0 0;
+    border: 1px solid var(--border);
+    background: var(--card);
+    max-width: 820px;
+  }
+  .search-field {
+    display: flex; flex-direction: column;
+    padding: 1rem 1.5rem;
+    flex: 1; min-width: 150px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .search-field:last-of-type { border-right: none; }
+  .search-field label { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+  .search-field input {
+    background: none; border: none; outline: none;
+    color: var(--cream); font-family: 'Jost', sans-serif; font-size: 0.88rem; font-weight: 300;
+  }
+  .search-field input::placeholder { color: var(--muted); }
+  .search-btn {
+    background: var(--gold); color: #0a0908;
+    border: none; cursor: pointer;
+    padding: 0 2rem;
+    font-family: 'Jost', sans-serif; font-size: 0.72rem;
+    letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500;
+    transition: background 0.3s;
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: var(--gold2); }
+
+  /* SECTION */
+  .section { padding: 4rem 3rem; }
+  .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; color: var(--cream); }
+  .section-title em { color: var(--gold); font-style: italic; }
+  .section-count { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+  /* HOTEL GRID */
+  .hotel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5px; background: var(--border); }
+
+  /* HOTEL CARD */
+  .hotel-card {
+    background: var(--card); cursor: pointer; position: relative;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .hotel-card:hover { transform: scale(1.01); z-index: 2; }
+  .hotel-card:hover .card-img { transform: scale(1.05); }
+  .hotel-card:hover .card-overlay { opacity: 1; }
+
+  .card-img-wrap { position: relative; height: 240px; overflow: hidden; }
+  .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94); }
+  .card-tag {
+    position: absolute; top: 1rem; left: 1rem;
+    background: rgba(10,9,8,0.8); border: 1px solid var(--gold);
+    color: var(--gold); font-size: 0.6rem; letter-spacing: 0.18em;
+    text-transform: uppercase; padding: 0.3rem 0.7rem;
+  }
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,9,8,0.8) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+
+  .card-body { padding: 1.5rem; }
+  .card-location { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+  .card-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; color: var(--cream); margin-bottom: 0.7rem; }
+  .card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.7; font-weight: 300; margin-bottom: 1.2rem; }
+  .card-amenities { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .amenity { font-size: 0.7rem; padding: 0.25rem 0.6rem; border: 1px solid var(--border); color: var(--muted); }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .card-price { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold); }
+  .card-price span { font-family: 'Jost', sans-serif; font-size: 0.7rem; color: var(--muted); font-weight: 300; }
+  .card-rating { font-size: 0.75rem; color: var(--cream); letter-spacing: 0.05em; }
+  .card-rating::before { content: '★ '; color: var(--gold); }
+  .book-btn {
+    background: none; border: 1px solid var(--gold); color: var(--gold);
+    padding: 0.5rem 1.2rem; cursor: pointer;
+    font-family: 'Jost', sans-serif; font-size: 0.68rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    transition: all 0.3s; margin-top: 1rem; width: 100%;
+  }
+  .book-btn:hover { background: var(--gold); color: #0a0908; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(5,4,3,0.88); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border);
+    max-width: 780px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-top { position: relative; height: 200px; overflow: hidden; }
+  .modal-top img { width: 100%; height: 100%; object-fit: cover; }
+  .modal-top::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--bg2) 0%, transparent 60%);
+  }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem; z-index: 2;
+    background: rgba(10,9,8,0.7); border: 1px solid var(--border);
+    color: var(--cream); width: 32px; height: 32px; cursor: pointer;
+    font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.3s;
+  }
+  .modal-close:hover { border-color: var(--gold); color: var(--gold); }
+
+  .modal-body { padding: 0 2rem 2rem; }
+  .modal-location { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+  .modal-name { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--cream); margin-bottom: 0.8rem; }
+  .modal-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.8; font-weight: 300; margin-bottom: 1.8rem; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-field label { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+  .form-field input, .form-field select {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--cream); padding: 0.75rem 1rem;
+    font-family: 'Jost', sans-serif; font-size: 0.85rem; font-weight: 300;
+    outline: none; transition: border-color 0.3s;
+    -webkit-appearance: none;
+  }
+  .form-field input:focus, .form-field select:focus { border-color: var(--gold); }
+  .form-field select option { background: var(--card); }
+
+  .submit-btn {
+    margin-top: 1.5rem; width: 100%;
+    background: var(--gold); color: #0a0908;
+    border: none; padding: 1rem;
+    font-family: 'Jost', sans-serif; font-size: 0.75rem;
+    letter-spacing: 0.25em; text-transform: uppercase; font-weight: 500;
+    cursor: pointer; transition: background 0.3s;
+  }
+  .submit-btn:hover { background: var(--gold2); }
+
+  /* CONFIRMATION */
+  .confirmation {
+    text-align: center; padding: 3rem 2rem;
+  }
+  .confirm-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .confirm-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--gold); margin-bottom: 0.8rem; }
+  .confirm-msg { color: var(--muted); font-size: 0.85rem; line-height: 1.8; margin-bottom: 2rem; }
+  .confirm-ref { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--cream); }
+  .confirm-ref span { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; display: block; margin-top: 0.3rem; }
+  .close-confirm {
+    margin-top: 2rem; background: none; border: 1px solid var(--border);
+    color: var(--muted); padding: 0.7rem 2rem; cursor: pointer;
+    font-family: 'Jost', sans-serif; font-size: 0.7rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .close-confirm:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--gold); font-weight: 300; letter-spacing: 0.15em; }
+  .footer-copy { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; }
+
+  @media (max-width: 600px) {
+    .nav { padding: 1rem 1.2rem; }
+    .hero { padding: 4rem 1.2rem 3rem; }
+    .section { padding: 3rem 1.2rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .search-bar { flex-direction: column; }
+    .search-btn { padding: 1rem; }
+    .footer { padding: 1.5rem 1.2rem; }
+  }
+
+  /* MASSAGE SECTION */
+  .massage-section { padding: 4rem 3rem; border-top: 1px solid var(--border); }
+  .massage-intro { max-width: 500px; margin-bottom: 2.5rem; }
+  .massage-intro p { color: var(--muted); font-size: 0.85rem; line-height: 1.8; font-weight: 300; margin-top: 0.6rem; }
+
+  .massage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--border); }
+
+  .massage-card {
+    background: var(--card); padding: 1.8rem;
+    cursor: pointer; position: relative;
+    transition: background 0.3s;
+    border: 2px solid transparent;
+  }
+  .massage-card:hover { background: #1c1a17; }
+  .massage-card.selected-massage { border-color: var(--gold); background: #1c1a17; }
+  .massage-card.selected-massage .massage-check { opacity: 1; }
+
+  .massage-check {
+    position: absolute; top: 1rem; right: 1rem;
+    width: 20px; height: 20px;
+    background: var(--gold); color: #0a0908;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .massage-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .massage-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--cream); margin-bottom: 0.3rem; }
+  .massage-meta { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; }
+  .massage-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.7; font-weight: 300; margin-bottom: 1rem; }
+  .massage-price { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--gold); }
+  .massage-price span { font-family: 'Jost', sans-serif; font-size: 0.65rem; color: var(--muted); }
+
+  /* MASSAGE IN MODAL */
+  .modal-section-label {
+    font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin: 1.8rem 0 1rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .modal-section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .modal-massage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .modal-massage-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.8rem; border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.25s;
+  }
+  .modal-massage-item:hover { border-color: var(--muted); }
+  .modal-massage-item.active { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+  .modal-massage-item.active .mmi-check { background: var(--gold); color: #0a0908; border-color: var(--gold); }
+  .mmi-check {
+    width: 16px; height: 16px; min-width: 16px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.55rem; transition: all 0.2s;
+  }
+  .mmi-info { flex: 1; }
+  .mmi-name { font-size: 0.78rem; color: var(--cream); }
+  .mmi-sub { font-size: 0.65rem; color: var(--muted); margin-top: 0.15rem; }
+  .mmi-price { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--gold); white-space: nowrap; }
+
+  /* MASSAGE TIME SLOT */
+  .time-slots { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+  .time-slot {
+    padding: 0.35rem 0.8rem; border: 1px solid var(--border);
+    font-size: 0.72rem; color: var(--muted); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .time-slot:hover { border-color: var(--muted); color: var(--cream); }
+  .time-slot.active-slot { border-color: var(--gold); color: var(--gold); }
+
+  /* MASSAGE SUMMARY */
+  .massage-summary {
+    margin-top: 1rem; padding: 1rem; border: 1px solid var(--border);
+    background: rgba(201,168,76,0.03);
+  }
+  .massage-summary-title { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+  .massage-summary-item { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); padding: 0.25rem 0; }
+  .massage-summary-item span:last-child { color: var(--cream); }
+  .massage-summary-total { display: flex; justify-content: space-between; font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 0.6rem; margin-top: 0.4rem; }
+  .massage-summary-total span:first-child { font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); align-self: center; }
+  .massage-summary-total span:last-child { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold); }
+
+  /* CONFIRM SERVICES */
+  .confirm-services { margin: 1.2rem 0; text-align: left; border: 1px solid var(--border); padding: 1rem 1.2rem; }
+  .confirm-services-title { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+  .confirm-service-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); padding: 0.2rem 0; }
+  .confirm-service-row span:last-child { color: var(--cream); }
+
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+`;
+
+export default function App() {
+  const [search, setSearch] = useState({ location: "", checkin: "", checkout: "", guests: "" });
+  const [selected, setSelected] = useState(null);
+  const [form, setForm] = useState({ name: "", email: "", phone: "", room: "", special: "" });
+  const [confirmed, setConfirmed] = useState(false);
+  const [ref, setRef] = useState("");
+  const [selectedMassages, setSelectedMassages] = useState([]);
+  const [massageTime, setMassageTime] = useState("");
+
+  const timeSlots = ["09:00 AM", "11:00 AM", "01:00 PM", "03:00 PM", "05:00 PM", "07:00 PM"];
+
+  const toggleMassage = (id) => {
+    setSelectedMassages(prev =>
+      prev.includes(id) ? prev.filter(m => m !== id) : [...prev, id]
+    );
+  };
+
+  const massageTotal = selectedMassages.reduce((sum, id) => {
+    const m = massageServices.find(s => s.id === id);
+    return sum + (m ? m.price : 0);
+  }, 0);
+
+  const handleBook = (hotel) => {
+    setSelected(hotel);
+    setForm({ name: "", email: "", phone: "", room: hotel.rooms[0], special: "" });
+    setSelectedMassages([]);
+    setMassageTime("");
+    setConfirmed(false);
+  };
+
+  const handleSubmit = () => {
+    if (!form.name || !form.email || !search.checkin || !search.checkout) {
+      alert("Please fill in your name, email, and travel dates.");
+      return;
+    }
+    const code = "AUR-" + Math.random().toString(36).substr(2, 6).toUpperCase();
+    setRef(code);
+    setConfirmed(true);
+  };
+
+  const closeModal = () => {
+    setSelected(null);
+    setConfirmed(false);
+  };
+
+  return (
+    <>
+      <style>{styles}</style>
+      <div className="app">
+        {/* NAV */}
+        <nav className="nav">
+          <div className="nav-logo">AURO<span>TEL</span></div>
+          <div className="nav-links">
+            <a>Hotels</a>
+            <a>Experiences</a>
+            <a>Members</a>
+          </div>
+        </nav>
+
+        {/* HERO */}
+        <section className="hero">
+          <p className="hero-label">World's finest curated stays</p>
+          <h1 className="hero-title">Where you stay<br />shapes how you <em>remember</em></h1>
+          <p className="hero-sub">Handpicked luxury properties across six continents — each one a chapter worth reading.</p>
+
+          <div className="search-bar">
+            <div className="search-field">
+              <label>Destination</label>
+              <input placeholder="City or property..." value={search.location} onChange={e => setSearch({ ...search, location: e.target.value })} />
+            </div>
+            <div className="search-field">
+              <label>Check-in</label>
+              <input type="date" value={search.checkin} onChange={e => setSearch({ ...search, checkin: e.target.value })} />
+            </div>
+            <div className="search-field">
+              <label>Check-out</label>
+              <input type="date" value={search.checkout} onChange={e => setSearch({ ...search, checkout: e.target.value })} />
+            </div>
+            <div className="search-field" style={{ borderRight: "none" }}>
+              <label>Guests</label>
+              <input placeholder="2 adults" value={search.guests} onChange={e => setSearch({ ...search, guests: e.target.value })} />
+            </div>
+            <button className="search-btn">Search</button>
+          </div>
+        </section>
+
+        {/* HOTEL LISTINGS */}
+        <section className="section">
+          <div className="section-header">
+            <h2 className="section-title">Featured <em>Properties</em></h2>
+            <span className="section-count">{hotels.length} properties</span>
+          </div>
+          <div className="hotel-grid">
+            {hotels.map(hotel => (
+              <div className="hotel-card" key={hotel.id} onClick={() => handleBook(hotel)}>
+                <div className="card-img-wrap">
+                  <img className="card-img" src={hotel.img} alt={hotel.name} />
+                  <div className="card-tag">{hotel.tag}</div>
+                  <div className="card-overlay" />
+                </div>
+                <div className="card-body">
+                  <div className="card-location">{hotel.location}</div>
+                  <div className="card-name">{hotel.name}</div>
+                  <div className="card-desc">{hotel.description}</div>
+                  <div className="card-amenities">
+                    {hotel.amenities.map((a, i) => <span className="amenity" key={i}>{a}</span>)}
+                  </div>
+                  <div className="card-footer">
+                    <div className="card-price">${hotel.price} <span>/ night</span></div>
+                    <div className="card-rating">{hotel.rating}</div>
+                  </div>
+                  <button className="book-btn">Reserve Now</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* IN-ROOM MASSAGE SECTION */}
+        <section className="massage-section">
+          <div className="massage-intro">
+            <h2 className="section-title">In-Room <em>Massage</em></h2>
+            <p>Our certified therapists come directly to your suite. Select a treatment during booking or request one anytime during your stay.</p>
+          </div>
+          <div className="massage-grid">
+            {massageServices.map(m => (
+              <div
+                key={m.id}
+                className={`massage-card${selectedMassages.includes(m.id) ? " selected-massage" : ""}`}
+                onClick={() => toggleMassage(m.id)}
+              >
+                <div className="massage-check">✓</div>
+                <div className="massage-icon">{m.icon}</div>
+                <div className="massage-name">{m.name}</div>
+                <div className="massage-meta">{m.duration}</div>
+                <div className="massage-desc">{m.description}</div>
+                <div className="massage-price">${m.price} <span>/ session</span></div>
+              </div>
+            ))}
+          </div>
+          {selectedMassages.length > 0 && (
+            <p style={{ marginTop: "1.2rem", fontSize: "0.75rem", color: "var(--gold)", letterSpacing: "0.1em" }}>
+              ✦ {selectedMassages.length} treatment{selectedMassages.length > 1 ? "s" : ""} selected — will be added to your reservation when you book a room.
+            </p>
+          )}
+        </section>
+
+        {/* FOOTER */}
+        <footer className="footer">
+          <div className="footer-logo">AUROTEL</div>
+          <div className="footer-copy">© 2025 Aurotel. All rights reserved.</div>
+        </footer>
+
+        {/* BOOKING MODAL */}
+        {selected && (
+          <div className="modal-overlay" onClick={e => e.target === e.currentTarget && closeModal()}>
+            <div className="modal">
+              <div className="modal-top">
+                <img src={selected.img} alt={selected.name} />
+                <button className="modal-close" onClick={closeModal}>✕</button>
+              </div>
+
+              {confirmed ? (
+                <div className="confirmation">
+                  <div className="confirm-icon">✦</div>
+                  <div className="confirm-title">Reservation Confirmed</div>
+                  <p className="confirm-msg">
+                    Thank you, {form.name}. Your stay at <strong style={{ color: "var(--cream)" }}>{selected.name}</strong> has been reserved.
+                    A confirmation has been dispatched to {form.email}.
+                  </p>
+                  {selectedMassages.length > 0 && (
+                    <div className="confirm-services">
+                      <div className="confirm-services-title">In-Room Massage Scheduled</div>
+                      {selectedMassages.map(id => {
+                        const m = massageServices.find(s => s.id === id);
+                        return (
+                          <div className="confirm-service-row" key={id}>
+                            <span>{m.icon} {m.name} · {m.duration}</span>
+                            <span>{massageTime || "Time TBD"} · ${m.price}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <div className="confirm-ref">
+                    Booking Reference
+                    <span>{ref}</span>
+                  </div>
+                  <button className="close-confirm" onClick={closeModal}>Back to Properties</button>
+                </div>
+              ) : (
+                <div className="modal-body">
+                  <div className="modal-location">{selected.location}</div>
+                  <div className="modal-name">{selected.name}</div>
+                  <p className="modal-desc">{selected.description}</p>
+
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label>Full Name</label>
+                      <input placeholder="Your name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+                    </div>
+                    <div className="form-field">
+                      <label>Email</label>
+                      <input placeholder="you@email.com" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+                    </div>
+                    <div className="form-field">
+                      <label>Phone</label>
+                      <input placeholder="+91 9999..." value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+                    </div>
+                    <div className="form-field">
+                      <label>Room Type</label>
+                      <select value={form.room} onChange={e => setForm({ ...form, room: e.target.value })}>
+                        {selected.rooms.map(r => <option key={r}>{r}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-field">
+                      <label>Check-in</label>
+                      <input type="date" value={search.checkin} onChange={e => setSearch({ ...search, checkin: e.target.value })} />
+                    </div>
+                    <div className="form-field">
+                      <label>Check-out</label>
+                      <input type="date" value={search.checkout} onChange={e => setSearch({ ...search, checkout: e.target.value })} />
+                    </div>
+                    <div className="form-field full">
+                      <label>Special Requests</label>
+                      <input placeholder="E.g. high floor, late check-out..." value={form.special} onChange={e => setForm({ ...form, special: e.target.value })} />
+                    </div>
+                  </div>
+
+                  {/* MASSAGE ADD-ON */}
+                  <div className="modal-section-label">In-Room Massage Services</div>
+                  <div className="modal-massage-grid">
+                    {massageServices.map(m => (
+                      <div
+                        key={m.id}
+                        className={`modal-massage-item${selectedMassages.includes(m.id) ? " active" : ""}`}
+                        onClick={() => toggleMassage(m.id)}
+                      >
+                        <div className="mmi-check">{selectedMassages.includes(m.id) ? "✓" : ""}</div>
+                        <div className="mmi-info">
+                          <div className="mmi-name">{m.icon} {m.name}</div>
+                          <div className="mmi-sub">{m.duration}</div>
+                        </div>
+                        <div className="mmi-price">${m.price}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {selectedMassages.length > 0 && (
+                    <>
+                      <div className="modal-section-label" style={{ marginTop: "1.2rem" }}>Preferred Time</div>
+                      <div className="time-slots">
+                        {timeSlots.map(t => (
+                          <div
+                            key={t}
+                            className={`time-slot${massageTime === t ? " active-slot" : ""}`}
+                            onClick={() => setMassageTime(t)}
+                          >{t}</div>
+                        ))}
+                      </div>
+                      <div className="massage-summary" style={{ marginTop: "1rem" }}>
+                        <div className="massage-summary-title">Massage Add-ons</div>
+                        {selectedMassages.map(id => {
+                          const m = massageServices.find(s => s.id === id);
+                          return (
+                            <div className="massage-summary-item" key={id}>
+                              <span>{m.icon} {m.name} ({m.duration})</span>
+                              <span>${m.price}</span>
+                            </div>
+                          );
+                        })}
+                        <div className="massage-summary-total">
+                          <span>Massage Total</span>
+                          <span>${massageTotal}</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <button className="submit-btn" onClick={handleSubmit}>Confirm Reservation</button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+
+
+I want a working site of this
